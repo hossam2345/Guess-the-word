@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the word</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        main {
+            min-height: 100dvh;
+            width: 100%;
+            background-image: repeating-linear-gradient(180deg, black 0px 10px, rgb(14, 14, 14) 0px 20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 10px;
+            background-repeat: repeat-y;
+            /* animation: alt 1000ms infinite linear; */
+        }
+
+        @keyframes alt {
+            from {
+                background-position-y: 0;
+            }
+
+            to {
+                background-position-y: 1000px;
+            }
+        }
+
+        #words {
+            color: white;
+            place-items: center;
+        }
+
+        #words h2 {
+            margin-bottom: 13px;
+            background-color: rgba(128, 128, 128, 0.479);
+            padding: 10px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        input {
+            width: 180px;
+            height: 25px;
+            background-color: rgba(128, 128, 128, 0.555);
+            border: 1px solid white;
+            border-radius: 8px;
+            color: white;
+            padding: 7px;
+            margin-bottom: 10px;
+        }
+
+        input::placeholder {
+            color: rgb(133, 133, 133);
+        }
+
+        button {
+            background-color: grey;
+            width: 130px;
+            height: 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: inset 4px 5px 8px rgba(31, 31, 31, 0.801), inset -4px -5px 8px rgba(31, 31, 31, 0.801);
+            transition: 0.27s;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+        }
+
+        button:hover {
+            scale: 1.1;
+        }
+
+        span {
+            margin-right: 8px;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 13px;
+            background-color: rgba(128, 128, 128, 0.479);
+            padding: 10px;
+            border-radius: 10px;
+            width: min(300px, 70%);
+
+        }
+
+        .inherit,
+        .yellow,
+        .green {
+            display: inline;
+            width: 15px;
+            height: 15px;
+            background-color: rgba(128, 128, 128, 0.555);
+            color: transparent;
+        }
+
+        .yellow {
+            background-color: #bcc722;
+        }
+
+        .green {
+            background-color: green;
+        }
+
+        header span {
+            color: white;
+        }
+
+        #keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            max-width: 450px;
+            margin: 20px 0;
+            padding: 0 10px;
+        }
+
+        .key {
+            width: 35px;
+            height: 40px;
+            background-color: #444;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: background-color 0.3s;
+            font-size: 14px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .key:hover {
+            translate: 0 -7px;
+            scale: 1.08;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Guess The Word</h1>
+        <header>
+            <h3 style="color: white;margin-bottom: 5px; text-align: center;">in this Game, you must guess a 5-letter
+                word,not greater than
+                or less than 5</h3>
+            <div class="inherit">sss</div>
+            <span>the letter is incorrect</span>
+            <br>
+            <br>
+            <div class="yellow">sss</div>
+            <span>the letter is correct,but wrong placed</span>
+            <br>
+            <br>
+            <div class="green">sss</div>
+            <span>the letter is correct and right placed</span>
+            <h4 style="text-align: center; color: white; margin-top: 10px;">للغة العربية اضغط <a href="arab.html"
+                    style="color: #999; font-size: 1.1rem;" target="_blank">هنا</a></h4>
+        </header>
+        <div id="words">
+            <h2 id="wordParent0"></h2>
+            <h2 id="wordParent1"></h2>
+            <h2 id="wordParent2"></h2>
+            <h2 id="wordParent3"></h2>
+            <h2 id="wordParent4"></h2>
+            <h2 id="wordParent5"></h2>
+        </div>
+        <div id="keyboard"></div>
+        <input type="text" placeholder="Type Your Word" id="inp" maxlength="5">
+
+        <button>Submit</button>
+
+    </main>
+    <script>
+        const inp = document.getElementById("inp");
+        const keyboardDiv = document.getElementById("keyboard");
+        const words = ["apple", "beach", "brain", "bread", "brush", "chair", "chest", "chord", "click", "clock"]; // يمكنك وضع المصفوفة الكبيرة هنا
+        let specificWord = words[Math.floor(Math.random() * words.length)];
+        console.log(specificWord);
+        let active = 0;
+
+        // 1. إنشاء لوحة الحروف (A-Z)
+        const alphabet = "abcdefghijklmnopqrstuvwxyz".split("");
+        alphabet.forEach(char => {
+            const key = document.createElement("div");
+            key.textContent = char;
+            key.id = `key-${char}`;
+            key.className = "key";
+            keyboardDiv.appendChild(key);
+        });
+        const keys = document.querySelectorAll(".key")
+        keys.forEach(k => {
+            k.addEventListener("click", () => {
+                inp.focus()
+                inp.value += k.textContent
+            })
+        })
+        inp.addEventListener("input", (e) => {
+            const Engpattern = /[^a-z]/g;
+
+
+            if (Engpattern.test(inp.value)) {
+                inp.value = inp.value.replace(Engpattern, "");
+            }
+        });
+        inp.addEventListener("keydown", (e) => {
+            if (e.code === "Enter") {
+                document.querySelector("button").click()
+            }
+        });
+        document.querySelector("button").addEventListener("click", () => {
+            if (active > 5) {
+                alert("you have ran out of Guesses, the word is " + specificWord);
+
+                return;
+            }
+
+            const inpValue = inp.value.toLowerCase().trim();
+            if (!inpValue || inpValue.length !== 5) {
+                alert("type a valid 5-letter word");
+                return;
+            }
+
+            let targetLetters = {};
+            for (let char of specificWord) {
+                targetLetters[char] = (targetLetters[char] || 0) + 1;
+            }
+
+            let results = new Array(5).fill("inherit");
+            let guessArray = inpValue.split("");
+
+            // المرحلة الأولى: تحديد الأخضر
+            for (let i = 0; i < 5; i++) {
+                if (guessArray[i] === specificWord[i]) {
+                    results[i] = "green";
+                    targetLetters[guessArray[i]]--;
+                    updateKeyColor(guessArray[i], "green");
+                }
+            }
+
+            // المرحلة الثانية: تحديد الأصفر أو الرمادي
+            for (let i = 0; i < 5; i++) {
+                if (results[i] === "inherit") {
+                    if (targetLetters[guessArray[i]] > 0) {
+                        results[i] = "#bcc722"; // أصفر
+                        targetLetters[guessArray[i]]--;
+                        updateKeyColor(guessArray[i], "#bcc722");
+                    } else {
+                        results[i] = "#333"; // رمادي (حرف خاطئ)
+                        updateKeyColor(guessArray[i], "#222");
+                    }
+                }
+            }
+
+            // رسم الصف في الجدول
+            const parentRow = document.getElementById("wordParent" + active);
+            for (let i = 0; i < 5; i++) {
+                let span = document.createElement("span");
+                span.textContent = guessArray[i];
+                span.style.background = results[i];
+                parentRow.appendChild(span);
+            }
+
+            if (specificWord === inpValue) {
+                alert("congratulations!, you have guessed the word! ",specificWord);
+
+                setTimeout(() => location.reload(), 2000);
+            }
+
+            active += 1;
+            inp.value = "";
+        });
+
+        // دالة لتحديث لون الحرف في لوحة المفاتيح
+        function updateKeyColor(char, color) {
+            const key = document.getElementById(`key-${char}`);
+            if (!key) return;
+
+            const currentColor = key.style.backgroundColor;
+
+            // منطق الأولويات: الأخضر لا يتغير، والأصفر يتغير فقط إذا لم يكن أخضر
+            if (currentColor === "green") return;
+            if (currentColor === "rgb(188, 199, 34)" && color !== "green") return; // rgb(188, 199, 34) هو الأصفر #bcc722
+
+            key.style.backgroundColor = color;
+        }
+    </script>
+</body>
+
+</html>
